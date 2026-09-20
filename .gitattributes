@@ -1,0 +1,9 @@
+# Keep LF everywhere (the Docker image and shell commands run on Linux)
+* text=auto eol=lf
+# Never touch line endings in binary data
+*.pdf binary
+*.db binary
+*.xlsx binary
+*.docx binary
+*.png binary
+*.ico binary

@@ -1,0 +1,77 @@
+# Air-gapped topology:
+#   - `backend` is an internal network: app, qdrant and ollama have NO route to the internet.
+#   - only the app joins `edge`, so the UI can be published on localhost.
+#   - models are side-loaded once with the `setup` profile (the only step that needs network).
+#
+#   docker compose --profile setup run --rm model-pull     # once, while online
+#   docker compose up -d --build
+#   docker compose exec app python eval/run_eval.py --base-url http://localhost:8000
+
+name: meridian-copilot
+
+services:
+  app:
+    build: .
+    image: meridian-copilot:latest
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      OLLAMA_THINK: ${OLLAMA_THINK:-}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: meridian_intranet
+      MIN_RELEVANCE: ${MIN_RELEVANCE:-0.62}
+      RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-3}
+      LLM_TIMEOUT_S: ${LLM_TIMEOUT_S:-300}
+      CPU_THREADS: ${CPU_THREADS:-2}
+    volumes:
+      - ./data:/app/data
+      - app_storage:/app/storage
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - qdrant
+      - ollama
+    networks: [backend, edge]
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.0
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks: [backend]
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.5.7
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    # Hard cap so the container can never use more than this many cores, whatever the request asks for.
+    cpus: ${OLLAMA_CPUS:-2}
+    volumes:
+      - ollama_models:/root/.ollama
+    networks: [backend]
+    restart: unless-stopped
+
+  # One-shot model download into the shared volume (run while online, then stays offline forever).
+  model-pull:
+    image: ollama/ollama:0.5.7
+    profiles: ["setup"]
+    entrypoint: ["sh", "-c", "ollama serve >/dev/null 2>&1 & sleep 4 && ollama pull ${OLLAMA_MODEL:-qwen2.5:3b}"]
+    volumes:
+      - ollama_models:/root/.ollama
+    networks: [edge]
+
+networks:
+  backend:
+    internal: true
+  edge: {}
+
+volumes:
+  app_storage: {}
+  qdrant_data: {}
+  ollama_models: {}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meridian Intranet Copilot</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">Meridian Systems</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-product">Intranet Copilot</span>
+      <span class="pill" title="All inference, embeddings and storage run locally">Air-gapped</span>
+    </div>
+    <div class="controls">
+      <div class="roles" role="radiogroup" aria-label="Acting role" id="roles"></div>
+      <button class="btn btn-ghost" id="open-upload" type="button">Upload / Re-index</button>
+    </div>
+  </header>
+
+  <div class="scope" id="scope" aria-live="polite"></div>
+
+  <main class="layout">
+    <section class="thread" id="thread" aria-live="polite">
+      <div class="intro" id="intro">
+        <p class="kicker">Internal knowledge &amp; calculation desk</p>
+        <h1>Ask the archive.</h1>
+        <p class="lede">Answers are drawn only from documents and tables your role may read, with a citation on
+          every claim. Numbers are computed by a sandboxed SQL / Python engine, never estimated by the model.</p>
+        <ol class="suggestions" id="suggestions"></ol>
+      </div>
+    </section>
+  </main>
+
+  <form class="composer" id="composer" autocomplete="off">
+    <div class="composer-inner">
+      <label class="sr-only" for="question">Question</label>
+      <textarea id="question" rows="1" placeholder="Ask about policies, SOPs, budgets or incidents…" required></textarea>
+      <button class="btn btn-solid" id="ask" type="submit">Ask</button>
+    </div>
+    <div class="status" id="status">Connecting…</div>
+  </form>
+
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <div>
+        <p class="kicker">Source</p>
+        <h2 id="drawer-title">—</h2>
+      </div>
+      <button class="icon-btn" id="close-drawer" type="button" aria-label="Close source panel">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <dialog class="modal" id="upload-modal" aria-labelledby="upload-title">
+    <form id="upload-form" method="dialog">
+      <div class="modal-head">
+        <h2 id="upload-title">Add a document</h2>
+        <button class="icon-btn" value="cancel" formnovalidate type="submit" aria-label="Close">&times;</button>
+      </div>
+      <label class="field">
+        <span>File <em>(PDF, DOCX or XLSX)</em></span>
+        <input type="file" id="upload-file" accept=".pdf,.docx,.xlsx" required>
+      </label>
+      <label class="field">
+        <span>Title <em>(optional)</em></span>
+        <input type="text" id="upload-title-input" placeholder="e.g. Network Change Policy">
+      </label>
+      <fieldset class="field">
+        <legend>Readable by</legend>
+        <div class="checks" id="upload-tiers"></div>
+      </fieldset>
+      <div class="modal-actions">
+        <button class="btn btn-solid" id="upload-submit" type="button">Upload &amp; index</button>
+        <span class="spacer"></span>
+        <label class="inline"><input type="checkbox" id="force-reindex"> force</label>
+        <button class="btn btn-ghost" id="reindex" type="button">Re-index all</button>
+      </div>
+      <pre class="log" id="upload-log" hidden></pre>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

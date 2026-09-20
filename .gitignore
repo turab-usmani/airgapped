@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+storage/
+data/intranet/uploads/
+.pytest_cache/
+eval/results/
+.claude/

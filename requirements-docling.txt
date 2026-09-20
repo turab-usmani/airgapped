@@ -1,0 +1,5 @@
+# Optional: higher-fidelity PDF/DOCX layout + table parsing.
+# Pulls in PyTorch (CPU wheels) — larger image, slower cold start.
+# Enable with USE_DOCLING=true in .env
+--extra-index-url https://download.pytorch.org/whl/cpu
+docling>=2.0

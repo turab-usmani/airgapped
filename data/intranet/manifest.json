@@ -1,0 +1,41 @@
+{
+  "_comment": "Access tags per source. allowed_roles lists the TIERS (public/engineering/hr/finance) allowed to read it.",
+  "documents": {
+    "engineering_sop_v2.pdf": {
+      "allowed_roles": [
+        "engineering"
+      ],
+      "title": "Engineering SOP v2"
+    },
+    "hr_leave_policy.pdf": {
+      "allowed_roles": [
+        "hr"
+      ],
+      "title": "HR Leave Policy"
+    },
+    "company_handbook.pdf": {
+      "allowed_roles": [
+        "public"
+      ],
+      "title": "Company Handbook"
+    },
+    "q3_project_budget.xlsx": {
+      "allowed_roles": [
+        "finance"
+      ],
+      "title": "Q3 Project Budget"
+    }
+  },
+  "databases": {
+    "operations.db": {
+      "allowed_roles": [
+        "engineering",
+        "finance"
+      ],
+      "tables": {
+        "projects": "Portfolio of internal projects: department, budget_usd, spent_usd and status (Active, Completed, On Hold, Planned).",
+        "incidents": "Production incidents per project with severity (Critical, High, Medium, Low), resolution_minutes and resolved_date."
+      }
+    }
+  }
+}
